@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registo de Compras - Analytics</title>
+    <style>
+        /* ========== RESET E VARIÁVEIS ========== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #1e3c72;
+            --primary-light: #2a4a7a;
+            --primary-dark: #0f2b4f;
+            --secondary: #f39c12;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #3498db;
+            --gray-light: #f4f7fc;
+            --gray: #95a5a6;
+            --gray-dark: #7f8c8d;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --white: #ffffff;
+            --shadow: 0 10px 25px rgba(0,0,0,0.05);
+            --shadow-hover: 0 8px 20px rgba(0,0,0,0.1);
+            --border-radius: 20px;
+            --border-radius-sm: 12px;
+            --alerta: #e74c3c;
+            --alerta-bg: #fee;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--gray-light);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Botão Voltar */
+        .btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-voltar:hover {
+            background: var(--primary-light);
+            transform: translateX(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-voltar span {
+            font-size: 20px;
+        }
+
+        /* ========== LAYOUT PRINCIPAL ========== */
+        .app-container {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* ========== MENU LATERAL ESQUERDO ========== */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 30px 20px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .sidebar-header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Alerta global no sidebar */
+        .alerta-global {
+            background: var(--alerta);
+            color: white;
+            padding: 12px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 20px;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); background: #c0392b; }
+            100% { transform: scale(1); }
+        }
+
+        .alerta-global:hover {
+            transform: scale(1.02);
+            background: #c0392b;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-menu {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-menu:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(5px);
+        }
+
+        .btn-menu.ativo {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-menu.ativo:hover {
+            transform: translateX(5px);
+        }
+
+        .btn-menu span {
+            font-size: 20px;
+        }
+
+        /* ========== ÁREA DE CONTEÚDO PRINCIPAL ========== */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: var(--gray-light);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ========== CARDS ========== */
+        .card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+
+        .card h2 {
+            margin-bottom: 25px;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        /* ========== FORMULÁRIOS ========== */
+        input, select, textarea, button {
+            padding: 12px 16px;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid #d1d9e6;
+            font-size: 14px;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30,60,114,0.1);
+        }
+
+        select {
+            color: var(--text);
+            background: white;
+            cursor: pointer;
+        }
+
+        select option {
+            color: var(--text);
+            background: white;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 0;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-verde {
+            background: var(--success);
+        }
+
+        .btn-verde:hover {
+            background: #27ae60;
+        }
+
+        .btn-vermelho {
+            background: var(--danger);
+        }
+
+        .btn-vermelho:hover {
+            background: #c0392b;
+        }
+
+        .btn-cinza {
+            background: var(--gray);
+        }
+
+        .btn-cinza:hover {
+            background: var(--gray-dark);
+        }
+
+        .btn-alerta {
+            background: var(--alerta);
+            animation: pulse 2s infinite;
+        }
+
+        /* ========== TABELAS ========== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.03);
+        }
+
+        th {
+            background: #f0f4f9;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--primary);
+        }
+
+        th:hover {
+            background: #e1e8f0;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f5;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ========== KANBAN ========== */
+        .kanban-container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding: 10px 0;
+            min-height: 500px;
+        }
+
+        .kanban-coluna {
+            flex: 1;
+            min-width: 280px;
+            background: #f8fafd;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .coluna-titulo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .coluna-titulo span {
+            background: white;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .compra-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+            border-left: 4px solid;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .compra-card.alerta-pendente {
+            border-left-color: var(--alerta);
+            border-left-width: 6px;
+            background: var(--alerta-bg);
+            animation: alertaPulse 2s infinite;
+        }
+
+        @keyframes alertaPulse {
+            0% { background: var(--alerta-bg); }
+            50% { background: #ffd5d5; }
+            100% { background: var(--alerta-bg); }
+        }
+
+        .compra-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .compra-card.pendente { border-left-color: var(--warning); }
+        .compra-card.encomendado { border-left-color: var(--info); }
+        .compra-card.recebido { border-left-color: var(--success); }
+        .compra-card.cancelado { border-left-color: var(--danger); }
+
+        .badge-alerta {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--alerta);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        .compra-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .compra-id {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .compra-data {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .compra-fornecedor {
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: #34495e;
+        }
+
+        .compra-dias {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .dias-alerta {
+            background: var(--alerta);
+            color: white;
+        }
+
+        .dias-normal {
+            background: #ecf0f1;
+            color: var(--text);
+        }
+
+        .compra-obs-preview {
+            font-size: 12px;
+            color: var(--gray);
+            margin: 5px 0;
+            font-style: italic;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .compra-total {
+            font-weight: 600;
+            color: var(--success);
+            margin-top: 5px;
+        }
+
+        .compra-acoes {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: flex-end;
+        }
+
+        .compra-acoes button {
+            width: auto;
+            padding: 6px 10px;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        /* ========== BUSCA ========== */
+        .busca-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .busca-input {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        /* ========== MODAIS ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .fechar-modal {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .fechar-modal:hover {
+            color: var(--text);
+        }
+
+        /* ========== MENSAGENS ========== */
+        .mensagem {
+            padding: 15px 20px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .sucesso {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .erro {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        .alerta {
+            background: var(--alerta-bg);
+            color: var(--alerta);
+            display: block;
+            border-left: 4px solid var(--alerta);
+        }
+
+        /* ========== ITENS DA COMPRA ========== */
+        .item-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .item-row input {
+            margin-bottom: 0;
+        }
+
+        .remover-item {
+            background: var(--danger);
+            width: auto;
+            padding: 8px 12px;
+        }
+
+        .remover-item:hover {
+            background: #c0392b;
+        }
+
+        .total {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: right;
+            margin: 15px 0;
+            padding: 10px;
+            background: #f0f4f9;
+            border-radius: 8px;
+        }
+
+        /* ========== ESTATÍSTICAS SIMPLIFICADAS ========== */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .estatistica-card {
+            background: white;
+            border-radius: var(--border-radius-sm);
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+            border-bottom: 4px solid;
+        }
+
+        .estatistica-card.pendente { border-bottom-color: var(--warning); }
+        .estatistica-card.encomendado { border-bottom-color: var(--info); }
+        .estatistica-card.recebido { border-bottom-color: var(--success); }
+        .estatistica-card.cancelado { border-bottom-color: var(--danger); }
+
+        .estatistica-valor {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .estatistica-label {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        /* ========== BADGES ========== */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.recebido { background: var(--success); color: white; }
+        .badge.pendente { background: var(--warning); color: white; }
+        .badge.encomendado { background: var(--info); color: white; }
+        .badge.cancelado { background: var(--danger); color: white; }
+        .badge.alerta { background: var(--alerta); color: white; animation: pulse 2s infinite; }
+
+        /* ========== LISTA DE ALERTAS ========== */
+        .lista-alertas {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alerta-item {
+            background: var(--alerta-bg);
+            border-left: 4px solid var(--alerta);
+            padding: 15px;
+            border-radius: var(--border-radius-sm);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .alerta-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .alerta-info h4 {
+            color: var(--alerta);
+            margin-bottom: 5px;
+        }
+
+        .alerta-info p {
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .alerta-dias {
+            background: var(--alerta);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* ========== BOTÕES DE ORDENAÇÃO ========== */
+        .ordenacao {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .btn-ordem {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            width: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .btn-ordem:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-ordem.ativo {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        #ordemPreco {
+            background: #27ae60;
+            color: white;
+        }
+
+        #ordemTempo {
+            background: #3498db;
+            color: white;
+        }
+
+        /* ========== UTILITÁRIOS ========== */
+        .dica {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: -10px;
+            margin-bottom: 15px;
+        }
+
+        .campo-obrigatorio::after {
+            content: " *";
+            color: var(--danger);
+        }
+
+        .text-center { text-align: center; }
+        .mt-20 { margin-top: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <!-- Botão Voltar -->
+    <a href="/" class="btn-voltar">
+        <span>←</span> Voltar ao Menu Principal
+    </a>
+
+    <div class="app-container">
+        <!-- MENU LATERAL ESQUERDO -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>📊 Compras</h1>
+                <p>Sistema de Gestão</p>
+            </div>
+            
+            <!-- Alerta global para compras pendentes > 3 dias úteis -->
+            <div id="alertaGlobalSidebar" class="alerta-global" onclick="mostrarModalAlertas()" style="display: none;">
+                <span>⚠️</span>
+                <span id="alertaContador">0</span> compras pendentes há +3 dias úteis
+            </div>
+            
+            <div class="menu">
+                <button class="btn-menu ativo" onclick="mostrarSecao('novaCompra', this)">
+                    <span>➕</span> Nova Compra
+                </button>
+                <button class="btn-menu" onclick="mostrarSecao('listaCompras', this)">
+                    <span>📋</span> Dashboard
+                </button>
+                <button class="btn-menu" onclick="mostrarSecao('fornecedores', this)">
+                    <span>🏢</span> Fornecedores
+                </button>
+                <button class="btn-menu" onclick="mostrarSecao('analise', this)">
+                    <span>📈</span> Análise
+                </button>
+            </div>
+        </div>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <div class="main-content">
+            <div class="container">
+                <div id="mensagem" class="mensagem"></div>
+
+                <!-- SECÇÃO: Nova Compra / Edição -->
+                <div id="novaCompra" class="secao">
+                    <div class="card">
+                        <h2 id="formTitulo">➕ Nova Compra</h2>
+                        
+                        <select id="fornecedorSelect">
+                            <option value="">Selecione um fornecedor</option>
+                        </select>
+                        
+                        <label>Data da compra <span class="campo-obrigatorio"></span></label>
+                        <input type="date" id="dataCompra" required title="Data em que a compra foi realizada">
+                        
+                        <div id="dataRecebimentoContainer">
+                            <label>Data de recebimento 
+                                <span id="recebimentoObrigatorio" style="color:#e74c3c; display:none;"> *</span>
+                                <span class="badge recebido" style="display:none;" id="autoRecebidoBadge">automático</span>
+                            </label>
+                            <input type="date" id="dataRecebimento" title="Se preencher, o estado será automaticamente 'recebido'">
+                        </div>
+                        
+                        <select id="estadoSelect">
+                            <option value="pendente">⏳ Pendente</option>
+                            <option value="encomendado">📦 Encomendado</option>
+                            <option value="recebido">✅ Recebido</option>
+                            <option value="cancelado">❌ Cancelado</option>
+                        </select>
+                        <div class="dica" id="estadoDica">💡 Se preencher a data de recebimento, o estado muda automaticamente para "Recebido"</div>
+                        
+                        <textarea id="observacoes" placeholder="Observações (ex: notas, condições especiais...)"></textarea>
+
+                        <h3>Itens da Compra</h3>
+                        <div style="display: grid; grid-template-columns: 3fr 1fr 1fr 1fr auto; gap: 10px; font-weight: 600; margin-bottom: 10px;">
+                            <span>Produto</span>
+                            <span>Quantidade</span>
+                            <span>Preço unit. (€)</span>
+                            <span>Subtotal</span>
+                            <span></span>
+                        </div>
+                        <div id="itens-container"></div>
+                        <button onclick="adicionarItem()" class="btn-verde" type="button">➕ Adicionar Item</button>
+                        
+                        <div class="total" id="totalCompra">Total: €0.00</div>
+                        
+                        <button onclick="guardarCompra()" id="guardarCompraBtn">💾 Guardar Compra</button>
+                        <button onclick="cancelarEdicao()" id="cancelarBtn" style="display: none; background:#95a5a6;">✕ Cancelar Edição</button>
+                    </div>
+                </div>
+
+                <!-- SECÇÃO: Dashboard Kanban -->
+                <div id="listaCompras" class="secao" style="display: none;">
+                    <div class="card">
+                        <h2>📋 Dashboard de Compras</h2>
+
+                        <div class="busca-area">
+                            <input type="text" id="buscaCompras" class="busca-input" placeholder="🔍 Pesquisar por fornecedor ou produto...">
+                            <button onclick="carregarCompras()" title="Aplicar filtro">Buscar</button>
+                            <button onclick="limparBusca()" class="btn-cinza" title="Limpar filtro">Limpar</button>
+                        </div>
+
+                        <!-- Estatísticas simplificadas - apenas quantidades por estado -->
+                        <div class="stats-container" id="kanbanStats"></div>
+                        
+                        <!-- Alerta de compras pendentes -->
+                        <div id="alertaDashboard" class="alerta" style="display: none; margin-bottom: 20px; cursor: pointer;" onclick="mostrarModalAlertas()">
+                            ⚠️ <span id="alertaDashboardTexto"></span>
+                        </div>
+                        
+                        <div class="kanban-container" id="kanban-container"></div>
+                    </div>
+                </div>
+
+                <!-- SECÇÃO: Fornecedores -->
+                <div id="fornecedores" class="secao" style="display: none;">
+                    <div class="card">
+                        <h2>🏢 Gestão de Fornecedores</h2>
+                        
+                        <!-- Estatísticas rápidas -->
+                        <div class="stats-container" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 25px;">
+                            <div class="estatistica-card">
+                                <div class="estatistica-valor" id="totalFornecedores">0</div>
+                                <div class="estatistica-label">Total de Fornecedores</div>
+                            </div>
+                            <div class="estatistica-card" style="border-bottom-color: var(--success);">
+                                <div class="estatistica-valor" id="fornecedoresComCompras">0</div>
+                                <div class="estatistica-label">Com compras registadas</div>
+                            </div>
+                        </div>
+
+                        <!-- Área de registo em destaque -->
+                        <div style="background: #f0f7ff; border-radius: 16px; padding: 20px; margin-bottom: 30px;">
+                            <h3 style="color: #1e3c72; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                                <span style="background: #1e3c72; color: white; width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;">➕</span>
+                                Registar Novo Fornecedor
+                            </h3>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; align-items: end;">
+                                <div>
+                                    <label style="font-weight: 600; font-size: 14px;">Nome <span style="color: #e74c3c;">*</span></label>
+                                    <input type="text" id="novoFornecedor" placeholder="Ex: Papelaria Central" style="margin-bottom: 0;">
+                                </div>
+                                <div>
+                                    <label style="font-weight: 600; font-size: 14px;">Contacto</label>
+                                    <input type="text" id="novoContacto" placeholder="Ex: 912345678" style="margin-bottom: 0;">
+                                </div>
+                                <div>
+                                    <label style="font-weight: 600; font-size: 14px;">Email</label>
+                                    <input type="email" id="novoEmail" placeholder="Ex: contacto@exemplo.pt" style="margin-bottom: 0;">
+                                </div>
+                                <div>
+                                    <button onclick="adicionarFornecedor()" class="btn-verde" style="height: 45px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                        <span style="font-size: 18px;">➕</span> Adicionar Fornecedor
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Área de pesquisa e listagem -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+                            <h3 style="color: #1e3c72; margin: 0;">📋 Lista de Fornecedores</h3>
+                            
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <div style="position: relative;">
+                                    <input type="text" id="buscaFornecedor" placeholder="🔍 Procurar fornecedor..." 
+                                           style="width: 280px; padding-left: 35px; margin-bottom: 0;">
+                                    <span style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #95a5a6;">🔍</span>
+                                </div>
+                                <button onclick="limparBuscaFornecedor()" class="btn-cinza" style="width: auto; padding: 12px 20px;">Limpar</button>
+                            </div>
+                        </div>
+
+                        <!-- Tabela de fornecedores -->
+                        <div style="overflow-x: auto;">
+                            <table id="tabelaFornecedores">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nome</th>
+                                        <th>Contacto</th>
+                                        <th>Email</th>
+                                        <th>Compras</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelaFornecedoresBody">
+                                    <!-- Preenchido via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mensagem quando não há resultados -->
+                        <div id="semResultadosFornecedor" style="display: none; text-align: center; padding: 40px; color: #95a5a6;">
+                            <span style="font-size: 48px; display: block; margin-bottom: 10px;">🔍</span>
+                            <p style="font-size: 16px;">Nenhum fornecedor encontrado com os critérios de pesquisa.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECÇÃO: Análise de Fornecedores (com botões melhorados) -->
+                <div id="analise" class="secao" style="display: none;">
+                    <div class="card">
+                        <h2>📈 Análise de Fornecedores</h2>
+
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+                            <div style="flex: 1;">
+                                <label>Filtrar por produto:</label>
+                                <input type="text" id="filtroProduto" placeholder="Ex: Papel, Monitor...">
+                            </div>
+                            <div style="display: flex; align-items: flex-end; gap: 10px;">
+                                <button onclick="carregarStatsFornecedores()">Aplicar Filtro</button>
+                                <button onclick="limparFiltroProduto()" class="btn-cinza">Limpar Filtro</button>
+                            </div>
+                        </div>
+
+                        <!-- Botões de ordenação melhorados -->
+                        <div class="ordenacao">
+                            <button id="ordemPreco" onclick="ordenarPor('preco')" class="btn-ordem ativo">
+                                <span>📉</span> Mais Baratos
+                            </button>
+                            <button id="ordemTempo" onclick="ordenarPor('tempo')" class="btn-ordem">
+                                <span>⚡</span> Mais Rápidos
+                            </button>
+                        </div>
+
+                        <table id="tabelaAnalise">
+                            <thead>
+                                <tr>
+                                    <th>Fornecedor</th>
+                                    <th>Preço médio (€)</th>
+                                    <th>Tempo médio (dias úteis)</th>
+                                    <th>Total de compras</th>
+                                </tr>
+                            </thead>
+                            <tbody id="analiseTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Editar Fornecedor -->
+    <div id="modalEditarFornecedor" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Fornecedor</h2>
+                <span class="fechar-modal" onclick="fecharModalFornecedor()">&times;</span>
+            </div>
+            <input type="text" id="editFornecedorNome" placeholder="Nome">
+            <input type="text" id="editFornecedorContacto" placeholder="Contacto">
+            <input type="email" id="editFornecedorEmail" placeholder="Email">
+            <button onclick="guardarEdicaoFornecedor()">💾 Guardar Alterações</button>
+        </div>
+    </div>
+
+    <!-- Modal Visualizar Compra -->
+    <div id="modalVerCompra" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalVerTitulo">Detalhes da Compra</h2>
+                <span class="fechar-modal" onclick="fecharModalVer()">&times;</span>
+            </div>
+            <div id="modalVerConteudo"></div>
+        </div>
+    </div>
+
+    <!-- Modal de Alertas (compras pendentes > 3 dias úteis) -->
+    <div id="modalAlertas" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚠️ Compras Pendentes há +3 Dias Úteis</h2>
+                <span class="fechar-modal" onclick="fecharModalAlertas()">&times;</span>
+            </div>
+            <div id="listaAlertas" class="lista-alertas">
+                <!-- Preenchido via JavaScript -->
+            </div>
+            <div style="text-align: right; margin-top: 20px;">
+                <button onclick="fecharModalAlertas()" class="btn-cinza">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== VARIÁVEIS GLOBAIS ==========
+        let fornecedores = [];
+        let compras = [];
+        let modoEdicao = false;
+        let compraEditandoId = null;
+        let termoBusca = '';
+        let termoBuscaFornecedor = '';
+        let fornecedorEditandoId = null;
+        let statsFornecedores = [];
+        let ordenacaoAtual = 'preco';
+        let filtroProduto = '';
+
+        const estados = ['pendente', 'encomendado', 'recebido', 'cancelado'];
+        const labelsEstados = {
+            pendente: '⏳ Pendente',
+            encomendado: '📦 Encomendado',
+            recebido: '✅ Recebido',
+            cancelado: '❌ Cancelado'
+        };
+
+        // ========== INICIALIZAÇÃO ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarFornecedores();
+            carregarCompras();
+            adicionarItem(); // primeiro item vazio
+            carregarStatsFornecedores();
+            configurarBuscaFornecedor();
+            verificarSugestoesCompra(); // NOVA FUNÇÃO
+
+            // Listener para data de recebimento
+            document.getElementById('dataRecebimento').addEventListener('change', function() {
+                const dataRecebimento = this.value;
+                const estadoSelect = document.getElementById('estadoSelect');
+                const autoBadge = document.getElementById('autoRecebidoBadge');
+                
+                if (dataRecebimento) {
+                    estadoSelect.value = 'recebido';
+                    autoBadge.style.display = 'inline';
+                    mostrarMensagem('✅ Data de recebimento preenchida → estado alterado para "Recebido"', 'info');
+                } else {
+                    autoBadge.style.display = 'none';
+                }
+                atualizarObrigatoriedadeDataRecebimento();
+            });
+
+            // Listener para estado
+            document.getElementById('estadoSelect').addEventListener('change', function() {
+                const estado = this.value;
+                const dataRecebimentoInput = document.getElementById('dataRecebimento');
+                const autoBadge = document.getElementById('autoRecebidoBadge');
+                
+                if (estado === 'recebido') {
+                    if (!dataRecebimentoInput.value) {
+                        const hoje = new Date().toISOString().split('T')[0];
+                        dataRecebimentoInput.value = hoje;
+                        autoBadge.style.display = 'none';
+                        mostrarMensagem('📅 Data de recebimento preenchida automaticamente', 'info');
+                    }
+                }
+                atualizarObrigatoriedadeDataRecebimento();
+            });
+
+            // Listener para busca de compras
+            document.getElementById('buscaCompras').addEventListener('keyup', (e) => {
+                termoBusca = e.target.value.trim();
+                carregarCompras();
+            });
+
+            // Listener para filtro de produto
+            document.getElementById('filtroProduto').addEventListener('keyup', (e) => {
+                filtroProduto = e.target.value.trim();
+                carregarStatsFornecedores();
+            });
+        });
+
+        // ========== NOVA FUNÇÃO: VERIFICAR SUGESTÕES DE COMPRA ==========
+        async function verificarSugestoesCompra() {
+            try {
+                const resp = await fetch('/api/integracao/sugestoes-compra');
+                const sugestoes = await resp.json();
+                
+                if (sugestoes.length > 0) {
+                    const alertaGlobal = document.getElementById('alertaGlobalSidebar');
+                    if (alertaGlobal) {
+                        alertaGlobal.style.display = 'flex';
+                        alertaGlobal.innerHTML = `
+                            <span>⚠️</span>
+                            <span>${sugestoes.length} produtos com stock baixo! Clique para ver sugestões</span>
+                        `;
+                        alertaGlobal.onclick = () => mostrarSugestoesCompra(sugestoes);
+                    }
+                }
+            } catch (e) {
+                console.log('Erro ao verificar sugestões (pode ignorar):', e);
+            }
+        }
+
+        function mostrarSugestoesCompra(sugestoes) {
+            let mensagem = '📦 PRODUTOS COM STOCK BAIXO\n\n';
+            sugestoes.forEach(s => {
+                mensagem += `• ${s.produto} (stock atual: ${s.stock_atual})\n`;
+                if (s.fornecedores && s.fornecedores.length > 0) {
+                    mensagem += `  Melhor preço: €${parseFloat(s.fornecedores[0].preco_medio).toFixed(2)} (${s.fornecedores[0].fornecedor_nome})\n`;
+                } else {
+                    mensagem += `  Será melhor comprar mais\n`;
+                }
+                mensagem += '\n';
+            });
+            mensagem += 'Deseja criar uma nova compra agora?';
+            
+            if (confirm(mensagem)) {
+                mostrarSecao('novaCompra', document.querySelector('.btn-menu'));
+                // Pré-preencher o primeiro item com o produto mais crítico
+                const produtoCritico = sugestoes.find(s => s.stock_atual === 0) || sugestoes[0];
+                if (produtoCritico) {
+                    // Limpar itens existentes e adicionar o produto sugerido
+                    document.getElementById('itens-container').innerHTML = '';
+                    adicionarItem(produtoCritico.produto, 1, 0);
+                }
+            }
+        }
+
+        // ========== UTILITÁRIOS ==========
+        function mostrarMensagem(texto, tipo) {
+            const msg = document.getElementById('mensagem');
+            msg.textContent = texto;
+            msg.className = `mensagem ${tipo}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 4000);
+        }
+
+        function mostrarSecao(secaoId, botaoClicado = null) {
+            document.querySelectorAll('.secao').forEach(s => s.style.display = 'none');
+            document.getElementById(secaoId).style.display = 'block';
+            document.querySelectorAll('.btn-menu').forEach(b => b.classList.remove('ativo'));
+            
+            if (botaoClicado) {
+                botaoClicado.classList.add('ativo');
+            }
+
+            if (secaoId === 'listaCompras') carregarCompras();
+            if (secaoId === 'analise') carregarStatsFornecedores();
+            if (secaoId === 'fornecedores') {
+                carregarFornecedores();
+                renderizarTabelaFornecedores();
+            }
+        }
+
+        function atualizarObrigatoriedadeDataRecebimento() {
+            const estado = document.getElementById('estadoSelect').value;
+            const dataRecebimentoInput = document.getElementById('dataRecebimento');
+            const obrigatorioSpan = document.getElementById('recebimentoObrigatorio');
+
+            if (estado === 'recebido') {
+                obrigatorioSpan.style.display = 'inline';
+                dataRecebimentoInput.required = true;
+            } else {
+                obrigatorioSpan.style.display = 'none';
+                dataRecebimentoInput.required = false;
+            }
+        }
+
+        function formatarData(data) {
+            if (!data) return '—';
+            return new Date(data).toLocaleDateString('pt-PT');
+        }
+
+        // ========== FUNÇÃO PARA CALCULAR DIAS ÚTEIS ==========
+        function calcularDiasUteis(dataInicial, dataFinal = new Date()) {
+            let count = 0;
+            const data = new Date(dataInicial);
+            const dataFim = new Date(dataFinal);
+            
+            if (data > dataFim) return 0;
+            
+            data.setHours(0, 0, 0, 0);
+            dataFim.setHours(0, 0, 0, 0);
+            
+            while (data <= dataFim) {
+                const diaDaSemana = data.getDay();
+                if (diaDaSemana !== 0 && diaDaSemana !== 6) {
+                    count++;
+                }
+                data.setDate(data.getDate() + 1);
+            }
+            
+            return count;
+        }
+
+        // ========== SISTEMA DE ALERTAS PARA COMPRAS PENDENTES > 3 DIAS ÚTEIS ==========
+        function verificarComprasPendentes() {
+            const hoje = new Date();
+            
+            const comprasPendentesAntigas = compras.filter(c => {
+                if (c.estado !== 'pendente') return false;
+                const dataCompra = new Date(c.data_compra);
+                const diasUteis = calcularDiasUteis(dataCompra, hoje);
+                return diasUteis > 3;
+            });
+            
+            return comprasPendentesAntigas;
+        }
+
+        function atualizarAlertas() {
+            const comprasAlerta = verificarComprasPendentes();
+            const quantidade = comprasAlerta.length;
+            
+            const alertaGlobal = document.getElementById('alertaGlobalSidebar');
+            const alertaContador = document.getElementById('alertaContador');
+            
+            if (quantidade > 0) {
+                alertaGlobal.style.display = 'flex';
+                alertaContador.textContent = quantidade;
+            } else {
+                alertaGlobal.style.display = 'none';
+            }
+            
+            const alertaDashboard = document.getElementById('alertaDashboard');
+            const alertaDashboardTexto = document.getElementById('alertaDashboardTexto');
+            
+            if (quantidade > 0) {
+                alertaDashboard.style.display = 'block';
+                alertaDashboardTexto.textContent = `${quantidade} compra(s) pendente(s) há mais de 3 dias úteis. Clique para ver detalhes.`;
+            } else {
+                alertaDashboard.style.display = 'none';
+            }
+            
+            return comprasAlerta;
+        }
+
+        function mostrarModalAlertas() {
+            const comprasAlerta = verificarComprasPendentes();
+            const listaAlertas = document.getElementById('listaAlertas');
+            
+            if (comprasAlerta.length === 0) {
+                listaAlertas.innerHTML = '<p style="text-align: center; color: #95a5a6;">Não há compras pendentes há mais de 3 dias úteis.</p>';
+            } else {
+                listaAlertas.innerHTML = comprasAlerta.map(c => {
+                    const dataCompra = new Date(c.data_compra);
+                    const hoje = new Date();
+                    const diffDias = calcularDiasUteis(dataCompra, hoje);
+                    
+                    return `
+                        <div class="alerta-item" onclick="verCompra(${c.id}); fecharModalAlertas();">
+                            <div class="alerta-info">
+                                <h4>#${c.id} - ${c.fornecedor_nome || 'Sem fornecedor'}</h4>
+                                <p>📅 Data: ${formatarData(c.data_compra)}</p>
+                                <p>💰 Total: €${parseFloat(c.valor_total).toFixed(2)}</p>
+                                ${c.observacoes ? `<p>📝 ${c.observacoes.substring(0, 50)}${c.observacoes.length > 50 ? '...' : ''}</p>` : ''}
+                            </div>
+                            <div class="alerta-dias">${diffDias} dias úteis</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            document.getElementById('modalAlertas').style.display = 'flex';
+        }
+
+        function fecharModalAlertas() {
+            document.getElementById('modalAlertas').style.display = 'none';
+        }
+
+        // ========== FORNECEDORES ==========
+        async function carregarFornecedores() {
+            try {
+                const resp = await fetch('/api/fornecedores');
+                fornecedores = await resp.json();
+                atualizarSelectFornecedores();
+                renderizarTabelaFornecedores();
+                atualizarStatsFornecedores();
+            } catch (e) {
+                mostrarMensagem('Erro ao carregar fornecedores', 'erro');
+            }
+        }
+
+        function atualizarStatsFornecedores() {
+            document.getElementById('totalFornecedores').textContent = fornecedores.length;
+            const fornecedoresComCompras = new Set(compras.map(c => c.fornecedor_id).filter(id => id));
+            document.getElementById('fornecedoresComCompras').textContent = fornecedoresComCompras.size;
+        }
+
+        function atualizarSelectFornecedores() {
+            const select = document.getElementById('fornecedorSelect');
+            select.innerHTML = '<option value="">Selecione um fornecedor</option>';
+            fornecedores.forEach(f => {
+                select.innerHTML += `<option value="${f.id}">${f.nome}</option>`;
+            });
+        }
+
+        function renderizarTabelaFornecedores() {
+            const tbody = document.getElementById('tabelaFornecedoresBody');
+            
+            let fornecedoresFiltrados = fornecedores;
+            if (termoBuscaFornecedor) {
+                const termo = termoBuscaFornecedor.toLowerCase();
+                fornecedoresFiltrados = fornecedores.filter(f => 
+                    f.nome.toLowerCase().includes(termo) || 
+                    (f.contacto && f.contacto.toLowerCase().includes(termo)) ||
+                    (f.email && f.email.toLowerCase().includes(termo))
+                );
+            }
+            
+            const semResultadosDiv = document.getElementById('semResultadosFornecedor');
+            if (fornecedoresFiltrados.length === 0) {
+                semResultadosDiv.style.display = 'block';
+                tbody.innerHTML = '';
+                return;
+            } else {
+                semResultadosDiv.style.display = 'none';
+            }
+            
+            const comprasPorFornecedor = {};
+            compras.forEach(c => {
+                if (c.fornecedor_id) {
+                    comprasPorFornecedor[c.fornecedor_id] = (comprasPorFornecedor[c.fornecedor_id] || 0) + 1;
+                }
+            });
+            
+            tbody.innerHTML = fornecedoresFiltrados.map(f => `
+                <tr>
+                    <td><span style="background: #e0e7ff; padding: 4px 8px; border-radius: 12px; font-weight: 600;">#${f.id}</span></td>
+                    <td><strong>${f.nome}</strong></td>
+                    <td>${f.contacto ? 
+                        `<a href="tel:${f.contacto}" style="color: #3498db; text-decoration: none;">📞 ${f.contacto}</a>` : 
+                        '<span style="color: #95a5a6;">—</span>'}
+                    </td>
+                    <td>${f.email ? 
+                        `<a href="mailto:${f.email}" style="color: #3498db; text-decoration: none;">✉️ ${f.email}</a>` : 
+                        '<span style="color: #95a5a6;">—</span>'}
+                    </td>
+                    <td>
+                        <span style="background: ${comprasPorFornecedor[f.id] ? '#2ecc71' : '#ecf0f1'}; 
+                                   color: ${comprasPorFornecedor[f.id] ? 'white' : '#7f8c8d'};
+                                   padding: 4px 10px; border-radius: 12px; font-size: 12px;">
+                            ${comprasPorFornecedor[f.id] || 0} compras
+                        </span>
+                    </td>
+                    <td class="acoes-fornecedor">
+                        <button onclick="abrirModalEditarFornecedor(${f.id})" style="background:#f39c12;" title="Editar fornecedor">
+                            <span style="font-size: 14px;">✏️</span>
+                        </button>
+                        <button onclick="eliminarFornecedor(${f.id})" class="btn-vermelho" title="Eliminar fornecedor" 
+                                ${comprasPorFornecedor[f.id] ? 'disabled style="opacity:0.5;"' : ''}>
+                            <span style="font-size: 14px;">🗑️</span>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function configurarBuscaFornecedor() {
+            const buscaInput = document.getElementById('buscaFornecedor');
+            if (buscaInput) {
+                buscaInput.addEventListener('keyup', (e) => {
+                    termoBuscaFornecedor = e.target.value.trim();
+                    renderizarTabelaFornecedores();
+                });
+            }
+        }
+
+        function limparBuscaFornecedor() {
+            document.getElementById('buscaFornecedor').value = '';
+            termoBuscaFornecedor = '';
+            renderizarTabelaFornecedores();
+        }
+
+        async function adicionarFornecedor() {
+            const nome = document.getElementById('novoFornecedor').value.trim();
+            if (!nome) return mostrarMensagem('Nome do fornecedor é obrigatório', 'erro');
+            
+            const existe = fornecedores.some(f => f.nome.toLowerCase() === nome.toLowerCase());
+            if (existe) {
+                if (!confirm(`⚠️ Já existe um fornecedor com o nome "${nome}". Deseja continuar mesmo assim?`)) {
+                    return;
+                }
+            }
+            
+            try {
+                const resp = await fetch('/api/fornecedores', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nome,
+                        contacto: document.getElementById('novoContacto').value,
+                        email: document.getElementById('novoEmail').value
+                    })
+                });
+                
+                if (resp.ok) {
+                    document.getElementById('novoFornecedor').value = '';
+                    document.getElementById('novoContacto').value = '';
+                    document.getElementById('novoEmail').value = '';
+                    await carregarFornecedores();
+                    mostrarMensagem('Fornecedor adicionado com sucesso', 'sucesso');
+                } else {
+                    const erro = await resp.json();
+                    mostrarMensagem(erro.error || 'Erro ao adicionar', 'erro');
+                }
+            } catch (e) {
+                mostrarMensagem('Erro de rede ao adicionar fornecedor', 'erro');
+            }
+        }
+
+        function abrirModalEditarFornecedor(id) {
+            const f = fornecedores.find(f => f.id === id);
+            if (!f) return;
+            fornecedorEditandoId = id;
+            document.getElementById('editFornecedorNome').value = f.nome;
+            document.getElementById('editFornecedorContacto').value = f.contacto || '';
+            document.getElementById('editFornecedorEmail').value = f.email || '';
+            document.getElementById('modalEditarFornecedor').style.display = 'flex';
+        }
+
+        async function guardarEdicaoFornecedor() {
+            const nome = document.getElementById('editFornecedorNome').value.trim();
+            if (!nome) return mostrarMensagem('Nome obrigatório', 'erro');
+            try {
+                await fetch(`/api/fornecedores/${fornecedorEditandoId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nome,
+                        contacto: document.getElementById('editFornecedorContacto').value,
+                        email: document.getElementById('editFornecedorEmail').value
+                    })
+                });
+                fecharModalFornecedor();
+                await carregarFornecedores();
+                mostrarMensagem('Fornecedor atualizado com sucesso', 'sucesso');
+            } catch (e) {
+                mostrarMensagem('Erro ao atualizar fornecedor', 'erro');
+            }
+        }
+
+        async function eliminarFornecedor(id) {
+            const temCompras = compras.some(c => c.fornecedor_id === id);
+            if (temCompras) {
+                mostrarMensagem('Não é possível eliminar: fornecedor tem compras associadas', 'erro');
+                return;
+            }
+            
+            if (!confirm(`⚠️ Tem a certeza que pretende eliminar este fornecedor?`)) return;
+            
+            try {
+                const resp = await fetch(`/api/fornecedores/${id}`, { method: 'DELETE' });
+                if (resp.ok) {
+                    await carregarFornecedores();
+                    mostrarMensagem('Fornecedor eliminado com sucesso', 'sucesso');
+                } else {
+                    mostrarMensagem('Erro ao eliminar fornecedor', 'erro');
+                }
+            } catch (e) {
+                mostrarMensagem('Erro de rede ao eliminar fornecedor', 'erro');
+            }
+        }
+
+        function fecharModalFornecedor() {
+            document.getElementById('modalEditarFornecedor').style.display = 'none';
+            fornecedorEditandoId = null;
+        }
+
+        // ========== ITENS DA COMPRA ==========
+        function adicionarItem(produto = '', qtd = 1, preco = 0) {
+            const container = document.getElementById('itens-container');
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            div.innerHTML = `
+                <input type="text" placeholder="Ex: Papel A4" class="item-produto" value="${produto}">
+                <input type="number" class="item-qtd" min="1" value="${qtd}" onchange="calcularTotal()">
+                <input type="number" class="item-preco" min="0" step="0.01" value="${preco}" onchange="calcularTotal()" placeholder="0.00">
+                <span class="item-subtotal">€${(qtd * preco).toFixed(2)}</span>
+                <button class="remover-item" onclick="removerItem(this)" type="button" title="Remover item">✕</button>
+            `;
+            container.appendChild(div);
+            calcularTotal();
+        }
+
+        function removerItem(botao) {
+            if (document.querySelectorAll('.item-row').length > 1) {
+                if (confirm('Remover este item?')) {
+                    botao.parentElement.remove();
+                    calcularTotal();
+                }
+            } else {
+                mostrarMensagem('A compra precisa de pelo menos um item', 'erro');
+            }
+        }
+
+        function calcularTotal() {
+            let total = 0;
+            document.querySelectorAll('.item-row').forEach(row => {
+                const qtd = parseFloat(row.querySelector('.item-qtd').value) || 0;
+                const preco = parseFloat(row.querySelector('.item-preco').value) || 0;
+                const subtotal = qtd * preco;
+                row.querySelector('.item-subtotal').textContent = `€${subtotal.toFixed(2)}`;
+                total += subtotal;
+            });
+            document.getElementById('totalCompra').textContent = `Total: €${total.toFixed(2)}`;
+        }
+
+        // ========== COMPRAS ==========
+        async function carregarCompras() {
+            try {
+                let url = '/api/compras';
+                const params = new URLSearchParams();
+                if (termoBusca) params.append('search', termoBusca);
+                if (params.toString()) url += '?' + params.toString();
+
+                const resp = await fetch(url);
+                compras = await resp.json();
+                renderizarKanban();
+                renderizarStatsKanban();
+                atualizarAlertas();
+                atualizarStatsFornecedores();
+            } catch (e) {
+                mostrarMensagem('Erro ao carregar compras', 'erro');
+            }
+        }
+
+        function limparBusca() {
+            document.getElementById('buscaCompras').value = '';
+            termoBusca = '';
+            carregarCompras();
+        }
+
+        function renderizarStatsKanban() {
+            const stats = {
+                pendente: compras.filter(c => c.estado === 'pendente').length,
+                encomendado: compras.filter(c => c.estado === 'encomendado').length,
+                recebido: compras.filter(c => c.estado === 'recebido').length,
+                cancelado: compras.filter(c => c.estado === 'cancelado').length
+            };
+            
+            document.getElementById('kanbanStats').innerHTML = `
+                <div class="estatistica-card pendente">
+                    <div class="estatistica-valor">${stats.pendente}</div>
+                    <div class="estatistica-label">⏳ Pendentes</div>
+                </div>
+                <div class="estatistica-card encomendado">
+                    <div class="estatistica-valor">${stats.encomendado}</div>
+                    <div class="estatistica-label">📦 Encomendados</div>
+                </div>
+                <div class="estatistica-card recebido">
+                    <div class="estatistica-valor">${stats.recebido}</div>
+                    <div class="estatistica-label">✅ Recebidos</div>
+                </div>
+                <div class="estatistica-card cancelado">
+                    <div class="estatistica-valor">${stats.cancelado}</div>
+                    <div class="estatistica-label">❌ Cancelados</div>
+                </div>
+            `;
+        }
+
+        function renderizarKanban() {
+            const container = document.getElementById('kanban-container');
+            const grupos = {};
+            estados.forEach(est => grupos[est] = []);
+            const comprasAlerta = verificarComprasPendentes();
+            const idsAlerta = new Set(comprasAlerta.map(c => c.id));
+
+            compras.forEach(c => {
+                if (grupos[c.estado]) grupos[c.estado].push(c);
+            });
+
+            let html = '';
+            for (const estado of estados) {
+                const lista = grupos[estado] || [];
+                html += `
+                    <div class="kanban-coluna">
+                        <div class="coluna-titulo">
+                            <span>${labelsEstados[estado]}</span>
+                            <span>${lista.length}</span>
+                        </div>
+                        ${lista.map(c => criarCardCompra(c, idsAlerta.has(c.id))).join('')}
+                        ${lista.length === 0 ? '<p style="color:#aaa; text-align:center;">Nenhuma compra</p>' : ''}
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function criarCardCompra(c, emAlerta = false) {
+            const data = new Date(c.data_compra).toLocaleDateString();
+            
+            const hoje = new Date();
+            const dataCompra = new Date(c.data_compra);
+            const diffDias = calcularDiasUteis(dataCompra, hoje);
+            
+            let tempoEntrega = '';
+            if (c.data_recebimento) {
+                const dataRecebimento = new Date(c.data_recebimento);
+                const diasUteisEntrega = calcularDiasUteis(dataCompra, dataRecebimento);
+                tempoEntrega = `⏱️ ${diasUteisEntrega} dias úteis`;
+            }
+            
+            const obsPreview = c.observacoes ? c.observacoes.substring(0, 30) + (c.observacoes.length > 30 ? '...' : '') : '';
+            
+            const classeAlerta = emAlerta ? 'alerta-pendente' : '';
+            const badgeAlerta = emAlerta ? '<span class="badge-alerta">⚠️ +3 dias úteis</span>' : '';
+            
+            return `
+                <div class="compra-card ${c.estado} ${classeAlerta}" onclick="verCompra(${c.id})" title="Clique para ver detalhes">
+                    ${badgeAlerta}
+                    <div class="compra-header">
+                        <span class="compra-id">#${c.id}</span>
+                        <span class="compra-data">${data}</span>
+                    </div>
+                    <div class="compra-fornecedor">${c.fornecedor_nome || '—'}</div>
+                    ${obsPreview ? `<div class="compra-obs-preview">📝 ${obsPreview}</div>` : ''}
+                    <div>
+                        <span class="compra-dias ${emAlerta ? 'dias-alerta' : 'dias-normal'}">
+                            📅 ${diffDias} dias úteis
+                        </span>
+                    </div>
+                    <div class="compra-produtos">${tempoEntrega}</div>
+                    <div class="compra-total">€${parseFloat(c.valor_total).toFixed(2)}</div>
+                    <div class="compra-acoes" onclick="event.stopPropagation()">
+                        <button onclick="verCompra(${c.id})" title="Ver detalhes">👁️</button>
+                        <button onclick="editarCompra(${c.id})" style="background:#f39c12;" title="Editar compra">✏️</button>
+                        <button onclick="eliminarCompra(${c.id})" class="btn-vermelho" title="Eliminar compra">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ========== ANÁLISE DE FORNECEDORES ==========
+        async function carregarStatsFornecedores() {
+            try {
+                let url = '/api/fornecedores/stats';
+                const params = new URLSearchParams();
+                if (filtroProduto) params.append('produto', filtroProduto);
+                if (params.toString()) url += '?' + params.toString();
+
+                const resp = await fetch(url);
+                statsFornecedores = await resp.json();
+                aplicarOrdenacao();
+            } catch (e) {
+                mostrarMensagem('Erro ao carregar estatísticas', 'erro');
+            }
+        }
+
+        function limparFiltroProduto() {
+            document.getElementById('filtroProduto').value = '';
+            filtroProduto = '';
+            carregarStatsFornecedores();
+        }
+
+        function ordenarPor(tipo) {
+            ordenacaoAtual = tipo;
+            
+            document.getElementById('ordemPreco').classList.remove('ativo');
+            document.getElementById('ordemTempo').classList.remove('ativo');
+            
+            document.getElementById(`ordem${tipo.charAt(0).toUpperCase() + tipo.slice(1)}`).classList.add('ativo');
+            
+            aplicarOrdenacao();
+        }
+
+        function aplicarOrdenacao() {
+            let lista = [...statsFornecedores];
+            if (ordenacaoAtual === 'preco') {
+                lista.sort((a, b) => (a.preco_medio || Infinity) - (b.preco_medio || Infinity));
+            } else {
+                lista.sort((a, b) => (a.tempo_medio_dias || Infinity) - (b.tempo_medio_dias || Infinity));
+            }
+            renderizarTabelaAnalise(lista);
+        }
+
+        function renderizarTabelaAnalise(lista) {
+            const tbody = document.getElementById('analiseTableBody');
+            tbody.innerHTML = lista.map(f => `
+                <tr>
+                    <td><strong>${f.nome}</strong></td>
+                    <td>${f.preco_medio ? '€' + parseFloat(f.preco_medio).toFixed(2) : '—'}</td>
+                    <td>${f.tempo_medio_dias ? Math.round(f.tempo_medio_dias) + ' dias úteis' : '—'}</td>
+                    <td>${f.total_compras || 0}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== CRUD COMPRAS ==========
+        async function guardarCompra() {
+            const dataCompra = document.getElementById('dataCompra').value;
+            if (!dataCompra) return mostrarMensagem('Data da compra é obrigatória', 'erro');
+
+            const estado = document.getElementById('estadoSelect').value;
+            const dataRecebimento = document.getElementById('dataRecebimento').value;
+
+            if (estado === 'recebido' && !dataRecebimento) {
+                return mostrarMensagem('Data de recebimento obrigatória para compras recebidas', 'erro');
+            }
+
+            if (dataRecebimento && estado !== 'recebido') {
+                if (confirm('⚠️ Data de recebimento preenchida mas estado não é "Recebido". Deseja alterar o estado para "Recebido"?')) {
+                    document.getElementById('estadoSelect').value = 'recebido';
+                }
+            }
+
+            const itens = [];
+            let itensOk = true;
+            document.querySelectorAll('.item-row').forEach(row => {
+                const prod = row.querySelector('.item-produto').value.trim();
+                const qtd = parseInt(row.querySelector('.item-qtd').value) || 0;
+                const preco = parseFloat(row.querySelector('.item-preco').value) || 0;
+                if (!prod) {
+                    mostrarMensagem('Todos os produtos devem ter nome', 'erro');
+                    itensOk = false;
+                    return;
+                }
+                if (qtd <= 0 || preco <= 0) {
+                    mostrarMensagem('Quantidade e preço devem ser maiores que zero', 'erro');
+                    itensOk = false;
+                    return;
+                }
+                itens.push({ produto_nome: prod, quantidade: qtd, preco_unitario: preco });
+            });
+            if (!itensOk || itens.length === 0) return;
+
+            const compra = {
+                fornecedor_id: document.getElementById('fornecedorSelect').value || null,
+                data_compra: dataCompra,
+                data_recebimento: dataRecebimento || null,
+                estado: document.getElementById('estadoSelect').value,
+                observacoes: document.getElementById('observacoes').value,
+                itens
+            };
+
+            try {
+                let url = '/api/compras';
+                let method = 'POST';
+                if (modoEdicao) {
+                    url += `/${compraEditandoId}`;
+                    method = 'PUT';
+                }
+                const resp = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(compra)
+                });
+                if (resp.ok) {
+                    mostrarMensagem(modoEdicao ? 'Compra atualizada com sucesso' : 'Compra criada com sucesso', 'sucesso');
+                    cancelarEdicao();
+                    carregarCompras();
+                    carregarStatsFornecedores();
+                    mostrarSecao('listaCompras', document.querySelectorAll('.btn-menu')[1]);
+                } else {
+                    const erro = await resp.json();
+                    mostrarMensagem(erro.error || 'Erro ao guardar compra', 'erro');
+                }
+            } catch (e) {
+                mostrarMensagem('Erro de rede ao guardar compra', 'erro');
+            }
+        }
+
+        async function verCompra(id) {
+            try {
+                const resp = await fetch(`/api/compras/${id}`);
+                const compra = await resp.json();
+
+                let html = `
+                    <p><strong>ID:</strong> #${compra.id}</p>
+                    <p><strong>Fornecedor:</strong> ${compra.fornecedor_nome || '—'}</p>
+                    <p><strong>Data da compra:</strong> ${formatarData(compra.data_compra)}</p>
+                    <p><strong>Data de recebimento:</strong> ${formatarData(compra.data_recebimento)}</p>
+                    <p><strong>Estado:</strong> <span class="badge ${compra.estado}">${labelsEstados[compra.estado]}</span></p>
+                    <p><strong>Observações:</strong> ${compra.observacoes || '—'}</p>
+                    <p><strong>Valor total:</strong> €${parseFloat(compra.valor_total).toFixed(2)}</p>
+                    
+                    <h3 style="margin-top:20px;">Itens da Compra</h3>
+                    <table style="width:100%; border-collapse:collapse;">
+                        <thead>
+                            <tr style="background:#f0f4f9;">
+                                <th style="padding:8px; text-align:left;">Produto</th>
+                                <th style="padding:8px; text-align:center;">Quantidade</th>
+                                <th style="padding:8px; text-align:right;">Preço Unit.</th>
+                                <th style="padding:8px; text-align:right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${compra.itens.map(i => `
+                                <tr>
+                                    <td style="padding:8px;">${i.produto_nome}</td>
+                                    <td style="padding:8px; text-align:center;">${i.quantidade}</td>
+                                    <td style="padding:8px; text-align:right;">€${parseFloat(i.preco_unitario).toFixed(2)}</td>
+                                    <td style="padding:8px; text-align:right;">€${(i.quantidade * i.preco_unitario).toFixed(2)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#f0f4f9;">
+                                <td colspan="3" style="padding:8px; text-align:right;"><strong>Total</strong></td>
+                                <td style="padding:8px; text-align:right;"><strong>€${parseFloat(compra.valor_total).toFixed(2)}</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                `;
+
+                document.getElementById('modalVerTitulo').textContent = `Detalhes da Compra #${compra.id}`;
+                document.getElementById('modalVerConteudo').innerHTML = html;
+                document.getElementById('modalVerCompra').style.display = 'flex';
+            } catch (e) {
+                mostrarMensagem('Erro ao carregar detalhes da compra', 'erro');
+            }
+        }
+
+        function fecharModalVer() {
+            document.getElementById('modalVerCompra').style.display = 'none';
+        }
+
+        async function editarCompra(id) {
+            try {
+                const resp = await fetch(`/api/compras/${id}`);
+                const compra = await resp.json();
+
+                mostrarSecao('novaCompra', document.querySelector('.btn-menu'));
+                document.getElementById('formTitulo').textContent = `Editar Compra #${id}`;
+                document.getElementById('fornecedorSelect').value = compra.fornecedor_id || '';
+                
+                if (compra.data_compra) {
+                    document.getElementById('dataCompra').value = compra.data_compra.split('T')[0];
+                } else {
+                    document.getElementById('dataCompra').value = '';
+                }
+                
+                if (compra.data_recebimento) {
+                    document.getElementById('dataRecebimento').value = compra.data_recebimento.split('T')[0];
+                } else {
+                    document.getElementById('dataRecebimento').value = '';
+                }
+
+                document.getElementById('estadoSelect').value = compra.estado || 'pendente';
+                document.getElementById('observacoes').value = compra.observacoes || '';
+
+                document.getElementById('itens-container').innerHTML = '';
+                if (compra.itens && compra.itens.length > 0) {
+                    compra.itens.forEach(i => adicionarItem(i.produto_nome, i.quantidade, i.preco_unitario));
+                } else {
+                    adicionarItem();
+                }
+
+                modoEdicao = true;
+                compraEditandoId = id;
+                document.getElementById('cancelarBtn').style.display = 'block';
+                document.getElementById('guardarCompraBtn').textContent = '💾 Atualizar Compra';
+
+                atualizarObrigatoriedadeDataRecebimento();
+
+                if (compra.data_recebimento) {
+                    document.getElementById('autoRecebidoBadge').style.display = 'none';
+                }
+
+            } catch (e) {
+                mostrarMensagem('Erro ao carregar compra para edição', 'erro');
+            }
+        }
+
+        async function eliminarCompra(id) {
+            if (!confirm('⚠️ Tem a certeza que pretende eliminar esta compra?\nEsta ação não pode ser desfeita.')) return;
+            try {
+                const resp = await fetch(`/api/compras/${id}`, { method: 'DELETE' });
+                if (resp.ok) {
+                    mostrarMensagem('Compra eliminada com sucesso', 'sucesso');
+                    carregarCompras();
+                    carregarStatsFornecedores();
+                } else {
+                    mostrarMensagem('Erro ao eliminar compra', 'erro');
+                }
+            } catch (e) {
+                mostrarMensagem('Erro de rede ao eliminar compra', 'erro');
+            }
+        }
+
+        function cancelarEdicao() {
+            modoEdicao = false;
+            compraEditandoId = null;
+            document.getElementById('formTitulo').textContent = '➕ Nova Compra';
+            document.getElementById('fornecedorSelect').value = '';
+            document.getElementById('dataCompra').value = '';
+            document.getElementById('dataRecebimento').value = '';
+            document.getElementById('estadoSelect').value = 'pendente';
+            document.getElementById('observacoes').value = '';
+            document.getElementById('itens-container').innerHTML = '';
+            adicionarItem();
+            document.getElementById('cancelarBtn').style.display = 'none';
+            document.getElementById('guardarCompraBtn').textContent = '💾 Guardar Compra';
+            document.getElementById('autoRecebidoBadge').style.display = 'none';
+        }
+
+        // Fechar modais ao clicar fora
+        window.onclick = (e) => {
+            const modalFornecedor = document.getElementById('modalEditarFornecedor');
+            const modalVer = document.getElementById('modalVerCompra');
+            const modalAlertas = document.getElementById('modalAlertas');
+            if (e.target === modalFornecedor) modalFornecedor.style.display = 'none';
+            if (e.target === modalVer) modalVer.style.display = 'none';
+            if (e.target === modalAlertas) modalAlertas.style.display = 'none';
+        };
+    </script>
+</body>
+</html>

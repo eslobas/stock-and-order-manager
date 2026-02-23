@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Integrada</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .subtitulo {
+            color: rgba(255,255,255,0.9);
+            font-size: 18px;
+            margin-bottom: 50px;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+        .card .emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .card p {
+            color: #666;
+            line-height: 1.6;
+        }
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+        .stats {
+            margin-top: 50px;
+            color: white;
+            font-size: 16px;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Gestão Integrada</h1>
+        <div class="subtitulo">Escolha o módulo que pretende aceder</div>
+        
+        <div class="cards">
+            <a href="/stock" class="card">
+                <div class="emoji">📦</div>
+                <h2>Gestão de Stock</h2>
+                <p>Controle o seu inventário, registe entradas e saídas, e receba alertas de stock baixo.</p>
+                <div class="badge">Aceder ao Stock</div>
+            </a>
+            
+            <a href="/compras" class="card">
+                <div class="emoji">📊</div>
+                <h2>Registo de Compras</h2>
+                <p>Registe compras, acompanhe fornecedores, analise preços e tempos de entrega.</p>
+                <div class="badge">Aceder às Compras</div>
+            </a>
+        </div>
+        
+        <div class="stats" id="stats">
+            Carregando estatísticas...
+        </div>
+    </div>
+
+    <script>
+        // Mostrar estatísticas dos dois sistemas
+        async function carregarStats() {
+            try {
+                // Stock stats
+                const stockResp = await fetch('/api/stock/produtos');
+                const produtos = await stockResp.json();
+                
+                const totalProdutos = produtos.length;
+                const stockBaixo = produtos.filter(p => p.quantidade <= 3).length;
+                const stockZero = produtos.filter(p => p.quantidade === 0).length;
+                
+                // Compras stats
+                const comprasResp = await fetch('/api/compras/stats/estados');
+                const compras = await comprasResp.json();
+                
+                const pendentes = compras.find(c => c.estado === 'pendente')?.total || 0;
+                const recebidas = compras.find(c => c.estado === 'recebido')?.total || 0;
+                
+                document.getElementById('stats').innerHTML = `
+                    <strong>📊 Estatísticas em tempo real:</strong><br>
+                    📦 Stock: ${totalProdutos} produtos | 
+                    ⚠️ ${stockBaixo} com stock baixo | 
+                    🚫 ${stockZero} sem stock<br>
+                    📋 Compras: ${pendentes} pendentes | 
+                    ✅ ${recebidas} recebidas
+                `;
+            } catch (e) {
+                document.getElementById('stats').innerHTML = 'Estatísticas indisponíveis - Verifique se o servidor está a correr';
+            }
+        }
+        
+        carregarStats();
+        
+        // Atualizar estatísticas a cada 30 segundos
+        setInterval(carregarStats, 30000);
+    </script>
+</body>
+</html>
