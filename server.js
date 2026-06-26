@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const mysql = require('mysql2/promise');
 const cors = require('cors');
@@ -10,25 +11,18 @@ app.use(express.json());
 app.use(express.static('public'));
 
 // ========== CONFIGURAÇÃO DAS BASES DE DADOS ==========
-const dbConfigStock = {
-    host: 'localhost',
-    user: 'root',
-    password: '',  // Usa a mesma password que tens
-    database: 'gestao_stock',
+// Credenciais via variáveis de ambiente (ver .env.example).
+const baseDbConfig = {
+    host: process.env.DB_HOST || 'localhost',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD || '',
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0
 };
 
-const dbConfigCompras = {
-    host: 'localhost',
-    user: 'root',
-    password: '',  // Usa a mesma password que tens
-    database: 'gestao_compras',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
-};
+const dbConfigStock = { ...baseDbConfig, database: process.env.DB_STOCK_NAME || 'gestao_stock' };
+const dbConfigCompras = { ...baseDbConfig, database: process.env.DB_COMPRAS_NAME || 'gestao_compras' };
 
 const poolStock = mysql.createPool(dbConfigStock);
 const poolCompras = mysql.createPool(dbConfigCompras);
