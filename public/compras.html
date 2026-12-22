@@ -1043,6 +1043,10 @@
     </div>
 
     <script>
+        // Os nomes e notas são texto livre: escapar antes de os pôr no HTML
+        const escapeHTML = (v) => String(v ?? '').replace(/[&<>"']/g,
+            (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
         // ========== VARIÁVEIS GLOBAIS ==========
         let fornecedores = [];
         let compras = [];
@@ -1145,7 +1149,7 @@
             sugestoes.forEach(s => {
                 mensagem += `• ${s.produto} (stock atual: ${s.stock_atual})\n`;
                 if (s.fornecedores && s.fornecedores.length > 0) {
-                    mensagem += `  Melhor preço: €${parseFloat(s.fornecedores[0].preco_medio).toFixed(2)} (${s.fornecedores[0].fornecedor_nome})\n`;
+                    mensagem += `  Melhor preço: €${parseFloat(s.fornecedores[0].preco_unitario).toFixed(2)} (${s.fornecedores[0].fornecedor_nome})\n`;
                 } else {
                     mensagem += `  Será melhor comprar mais\n`;
                 }
@@ -1288,10 +1292,10 @@
                     return `
                         <div class="alerta-item" onclick="verCompra(${c.id}); fecharModalAlertas();">
                             <div class="alerta-info">
-                                <h4>#${c.id} - ${c.fornecedor_nome || 'Sem fornecedor'}</h4>
+                                <h4>#${c.id} - ${escapeHTML(c.fornecedor_nome || 'Sem fornecedor')}</h4>
                                 <p>📅 Data: ${formatarData(c.data_compra)}</p>
                                 <p>💰 Total: €${parseFloat(c.valor_total).toFixed(2)}</p>
-                                ${c.observacoes ? `<p>📝 ${c.observacoes.substring(0, 50)}${c.observacoes.length > 50 ? '...' : ''}</p>` : ''}
+                                ${c.observacoes ? `<p>📝 ${escapeHTML(c.observacoes.substring(0, 50))}${c.observacoes.length > 50 ? '...' : ''}</p>` : ''}
                             </div>
                             <div class="alerta-dias">${diffDias} dias úteis</div>
                         </div>
@@ -1329,7 +1333,7 @@
             const select = document.getElementById('fornecedorSelect');
             select.innerHTML = '<option value="">Selecione um fornecedor</option>';
             fornecedores.forEach(f => {
-                select.innerHTML += `<option value="${f.id}">${f.nome}</option>`;
+                select.innerHTML += `<option value="${f.id}">${escapeHTML(f.nome)}</option>`;
             });
         }
 
@@ -1365,13 +1369,13 @@
             tbody.innerHTML = fornecedoresFiltrados.map(f => `
                 <tr>
                     <td><span style="background: #e0e7ff; padding: 4px 8px; border-radius: 12px; font-weight: 600;">#${f.id}</span></td>
-                    <td><strong>${f.nome}</strong></td>
+                    <td><strong>${escapeHTML(f.nome)}</strong></td>
                     <td>${f.contacto ? 
-                        `<a href="tel:${f.contacto}" style="color: #3498db; text-decoration: none;">📞 ${f.contacto}</a>` : 
+                        `<a href="tel:${escapeHTML(f.contacto)}" style="color: #3498db; text-decoration: none;">📞 ${escapeHTML(f.contacto)}</a>` : 
                         '<span style="color: #95a5a6;">—</span>'}
                     </td>
                     <td>${f.email ? 
-                        `<a href="mailto:${f.email}" style="color: #3498db; text-decoration: none;">✉️ ${f.email}</a>` : 
+                        `<a href="mailto:${escapeHTML(f.email)}" style="color: #3498db; text-decoration: none;">✉️ ${escapeHTML(f.email)}</a>` : 
                         '<span style="color: #95a5a6;">—</span>'}
                     </td>
                     <td>
@@ -1511,7 +1515,7 @@
             const div = document.createElement('div');
             div.className = 'item-row';
             div.innerHTML = `
-                <input type="text" placeholder="Ex: Papel A4" class="item-produto" value="${produto}">
+                <input type="text" placeholder="Ex: Papel A4" class="item-produto" value="${escapeHTML(produto)}">
                 <input type="number" class="item-qtd" min="1" value="${qtd}" onchange="calcularTotal()">
                 <input type="number" class="item-preco" min="0" step="0.01" value="${preco}" onchange="calcularTotal()" placeholder="0.00">
                 <span class="item-subtotal">€${(qtd * preco).toFixed(2)}</span>
@@ -1651,8 +1655,8 @@
                         <span class="compra-id">#${c.id}</span>
                         <span class="compra-data">${data}</span>
                     </div>
-                    <div class="compra-fornecedor">${c.fornecedor_nome || '—'}</div>
-                    ${obsPreview ? `<div class="compra-obs-preview">📝 ${obsPreview}</div>` : ''}
+                    <div class="compra-fornecedor">${escapeHTML(c.fornecedor_nome || '—')}</div>
+                    ${obsPreview ? `<div class="compra-obs-preview">📝 ${escapeHTML(obsPreview)}</div>` : ''}
                     <div>
                         <span class="compra-dias ${emAlerta ? 'dias-alerta' : 'dias-normal'}">
                             📅 ${diffDias} dias úteis
@@ -1716,7 +1720,7 @@
             const tbody = document.getElementById('analiseTableBody');
             tbody.innerHTML = lista.map(f => `
                 <tr>
-                    <td><strong>${f.nome}</strong></td>
+                    <td><strong>${escapeHTML(f.nome)}</strong></td>
                     <td>${f.preco_medio ? '€' + parseFloat(f.preco_medio).toFixed(2) : '—'}</td>
                     <td>${f.tempo_medio_dias ? Math.round(f.tempo_medio_dias) + ' dias úteis' : '—'}</td>
                     <td>${f.total_compras || 0}</td>
@@ -1805,11 +1809,11 @@
 
                 let html = `
                     <p><strong>ID:</strong> #${compra.id}</p>
-                    <p><strong>Fornecedor:</strong> ${compra.fornecedor_nome || '—'}</p>
+                    <p><strong>Fornecedor:</strong> ${escapeHTML(compra.fornecedor_nome || '—')}</p>
                     <p><strong>Data da compra:</strong> ${formatarData(compra.data_compra)}</p>
                     <p><strong>Data de recebimento:</strong> ${formatarData(compra.data_recebimento)}</p>
                     <p><strong>Estado:</strong> <span class="badge ${compra.estado}">${labelsEstados[compra.estado]}</span></p>
-                    <p><strong>Observações:</strong> ${compra.observacoes || '—'}</p>
+                    <p><strong>Observações:</strong> ${escapeHTML(compra.observacoes || '—')}</p>
                     <p><strong>Valor total:</strong> €${parseFloat(compra.valor_total).toFixed(2)}</p>
                     
                     <h3 style="margin-top:20px;">Itens da Compra</h3>
@@ -1825,7 +1829,7 @@
                         <tbody>
                             ${compra.itens.map(i => `
                                 <tr>
-                                    <td style="padding:8px;">${i.produto_nome}</td>
+                                    <td style="padding:8px;">${escapeHTML(i.produto_nome)}</td>
                                     <td style="padding:8px; text-align:center;">${i.quantidade}</td>
                                     <td style="padding:8px; text-align:right;">€${parseFloat(i.preco_unitario).toFixed(2)}</td>
                                     <td style="padding:8px; text-align:right;">€${(i.quantidade * i.preco_unitario).toFixed(2)}</td>

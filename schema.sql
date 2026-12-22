@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS compras (
   data_recebimento DATE DEFAULT NULL,
   estado           VARCHAR(50) NOT NULL DEFAULT 'pendente',
   observacoes      TEXT DEFAULT NULL,
+  valor_total      DECIMAL(12,2) NOT NULL DEFAULT 0,
   FOREIGN KEY (fornecedor_id) REFERENCES fornecedores(id) ON DELETE SET NULL,
   INDEX idx_compra_estado (estado)
 );
@@ -45,3 +46,6 @@ CREATE TABLE IF NOT EXISTS compra_itens (
   FOREIGN KEY (compra_id) REFERENCES compras(id) ON DELETE CASCADE,
   INDEX idx_item_compra (compra_id)
 );
+
+-- Bases de dados criadas antes de valor_total existir no schema:
+--   ALTER TABLE gestao_compras.compras ADD COLUMN valor_total DECIMAL(12,2) NOT NULL DEFAULT 0
