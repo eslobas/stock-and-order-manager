@@ -332,6 +332,10 @@
         }
     }
     
+    // Os nomes e notas são texto livre: escapar antes de os pôr no HTML
+    const escapeHTML = (v) => String(v ?? '').replace(/[&<>"']/g,
+        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
     function renderizarTabela(listaProdutos) {
         const tbody = document.getElementById('tabelaBody');
         tbody.innerHTML = '';
@@ -339,7 +343,7 @@
         listaProdutos.forEach(produto => {
             const tr = document.createElement('tr');
             const isStockZero = produto.quantidade === 0;
-            const isStockBaixo = produto.quantidade > 0 && produto.quantidade < 3;
+            const isStockBaixo = produto.quantidade > 0 && produto.quantidade <= 3;
             
             if (isStockZero) {
                 tr.className = 'stock-zero';
@@ -347,7 +351,7 @@
                 tr.className = 'stock-baixo';
             }
             
-            let nomeDisplay = produto.nome;
+            let nomeDisplay = escapeHTML(produto.nome);
             if (isStockZero) {
                 nomeDisplay += ' <span class="aviso-zero">🚫 SEM STOCK!</span>';
             } else if (isStockBaixo) {
@@ -385,7 +389,7 @@
     function atualizarStats() {
         const totalProdutos = produtos.length;
         const totalQuantidade = produtos.reduce((sum, p) => sum + p.quantidade, 0);
-        const totalStockBaixo = produtos.filter(p => p.quantidade > 0 && p.quantidade < 3).length;
+        const totalStockBaixo = produtos.filter(p => p.quantidade > 0 && p.quantidade <= 3).length;
         const totalStockZero = produtos.filter(p => p.quantidade === 0).length;
         
         document.getElementById('totalProdutos').textContent = totalProdutos;
